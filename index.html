@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BountyFac • Paladium</title>
+  <meta name="description" content="BountyFac – Faction Paladium. Raids, économie, PVP et bonne ambiance. Rejoins l'aventure !" />
+
+  <!-- Fonts (médiéval + lisible) -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      /* Palette inspirée du logo : acier sombre + os/ivoire + or fané */
+      --bg:#0a0c10;            /* fond nocturne */
+      --panel:#11141b;         /* panneaux */
+      --panel-2:#0f1218;       
+      --ink:#e8dfcf;           /* ivoire/os */
+      --ink-dim:#cfc6b1; 
+      --accent:#c7a86b;        /* or fané */
+      --accent-2:#9e8758;      /* or foncé */
+      --steel:#2a313c;         /* liserés acier */
+      --blood:#b85b46;         /* touche dramatique */
+      --radius:18px;
+      --shadow:0 10px 30px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.03);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; color:var(--ink); background:var(--bg);
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial,"Apple Color Emoji","Segoe UI Emoji";
+      line-height:1.6; overflow-x:hidden;
+    }
+    a{color:var(--accent); text-decoration:none}
+    img{max-width:100%; height:auto}
+
+    /* Subtile texture parchemin sombre */
+    body:before{
+      content:""; position:fixed; inset:0; pointer-events:none; z-index:-1;
+      background:
+        radial-gradient(1200px 800px at 10% -10%, rgba(199,168,107,.08), transparent 60%),
+        radial-gradient(900px 700px at 120% 20%, rgba(199,168,107,.08), transparent 60%),
+        radial-gradient(800px 800px at 50% 120%, rgba(199,168,107,.06), transparent 70%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 2px, transparent 2px 4px);
+    }
+
+    /* Nav */
+    .nav{
+      position:fixed; top:0; left:0; right:0; z-index:50; padding:.6rem 1rem;
+      display:flex; align-items:center; gap:1rem; justify-content:space-between;
+      background:linear-gradient(180deg, rgba(15,18,24,.85), rgba(15,18,24,.55) 70%, rgba(15,18,24,0));
+      backdrop-filter:saturate(140%) blur(8px);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .brand{display:flex; align-items:center; gap:.8rem}
+    .brand img{width:42px; height:42px; object-fit:contain; filter:drop-shadow(0 6px 16px rgba(0,0,0,.6))}
+    .brand h1{font:800 1.15rem/1 Cinzel, serif; letter-spacing:.06em; margin:0}
+    .nav .links{display:flex; gap:1rem; align-items:center}
+    .nav a{font-weight:600; opacity:.9}
+
+    .btn{
+      display:inline-flex; align-items:center; gap:.6rem; font-weight:800; letter-spacing:.03em;
+      padding:.85rem 1.15rem; border-radius:999px; position:relative; overflow:hidden;
+      color:#111; background:linear-gradient(180deg, #e8dfcf, #c7a86b);
+      box-shadow:0 8px 32px rgba(199,168,107,.35), inset 0 1px 0 rgba(255,255,255,.7);
+      transition:transform .2s ease, box-shadow .2s ease;
+    }
+    .btn:hover{transform:translateY(-2px); box-shadow:0 16px 40px rgba(199,168,107,.5)}
+    .btn.ghost{color:var(--ink); background:transparent; border:1px solid var(--steel); box-shadow:var(--shadow)}
+
+    /* --- MENU MOBILE --- */
+    .menu-toggle{display:none; align-items:center; justify-content:center; width:42px; height:42px; border-radius:10px; border:1px solid var(--steel); background:linear-gradient(180deg, var(--panel), var(--panel-2)); color:var(--ink); font-weight:800; box-shadow:var(--shadow)}
+    @media (max-width: 900px){
+      .menu-toggle{display:inline-flex}
+      .nav .links{position:fixed; top:56px; left:0; right:0; display:flex; flex-direction:column; gap:.6rem; padding:1rem; background:linear-gradient(180deg, rgba(15,18,24,.98), rgba(15,18,24,.92)); border-bottom:1px solid rgba(255,255,255,.06); transform:translateY(-120%); opacity:0; pointer-events:none; transition:transform .25s ease, opacity .25s ease}
+      .nav.open .links{transform:translateY(0); opacity:1; pointer-events:auto}
+    }
+
+    /* Hero */
+    .hero{
+      min-height:88svh; display:grid; place-items:center; padding:8rem 1.25rem 4rem; position:relative; isolation:isolate;
+    }
+    .hero-inner{display:grid; grid-template-columns:1.15fr .85fr; gap:2.2rem; max-width:1200px; width:100%}
+    .hero h2{font:800 clamp(1.8rem, 5.5vw, 3.2rem)/1.05 Cinzel, serif; margin:.25rem 0 .75rem; letter-spacing:.02em}
+    .hero p{max-width:62ch; color:var(--ink-dim)}
+    .cta{display:flex; gap:.8rem; flex-wrap:wrap; margin-top:1.2rem}
+    .crest{align-self:center; justify-self:center; position:relative}
+    .crest .ring{position:absolute; inset:-8% -8% -8% -8%; border-radius:50%;
+      background:conic-gradient(from 120deg, transparent 0 20%, rgba(199,168,107,.12) 20% 30%, transparent 30% 50%, rgba(199,168,107,.07) 50% 60%, transparent 60% 85%, rgba(199,168,107,.12) 85% 92%, transparent 92% 100%);
+      filter:blur(18px); opacity:.8; animation:spin 30s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(1turn)}}
+    .crest img{width:min(420px, 80vw); aspect-ratio:1/1; object-fit:contain}
+
+    /* Panels */
+    .section{padding:4rem 1.25rem}
+    .wrap{max-width:1100px; margin:0 auto}
+
+    .panel{
+      background:linear-gradient(180deg, var(--panel), var(--panel-2));
+      border:1px solid #1c2230; border-radius:var(--radius); box-shadow:var(--shadow);
+      padding:1.35rem; position:relative; overflow:hidden;
+    }
+    .panel:before{content:""; position:absolute; inset:0; pointer-events:none;
+      background:radial-gradient(400px 200px at 10% 0%, rgba(199,168,107,.12), transparent 70%),
+                 radial-gradient(600px 400px at 110% 20%, rgba(199,168,107,.08), transparent 70%);
+    }
+
+    .grid{display:grid; gap:1.2rem}
+    @media (min-width:900px){ .grid{grid-template-columns:repeat(3,1fr)} }
+
+    .feat{padding:1rem; border:1px solid rgba(255,255,255,.06); border-radius:14px; background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0));}
+    .feat h3{font:800 1.15rem/1.2 Cinzel, serif; margin:.25rem 0 .5rem}
+    .feat p{margin:0; color:var(--ink-dim)}
+
+    /* Divider ornament */
+    .ornament{display:flex; align-items:center; gap:.8rem; margin:2.2rem 0 1.2rem}
+    .ornament:before,.ornament:after{content:""; height:1px; flex:1; background:linear-gradient(90deg, transparent, var(--steel) 30%, var(--accent) 50%, var(--steel) 70%, transparent)}
+    .ornament .dot{width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 4px rgba(199,168,107,.15), 0 0 22px rgba(199,168,107,.25)}
+
+    /* Two-columns block */
+    .cols{display:grid; gap:1.2rem}
+    @media (min-width:900px){ .cols{grid-template-columns:1.1fr .9fr} }
+
+    .list { list-style:none; padding:0; margin:0 }
+    .list li{ display:flex; gap:.7rem; align-items:flex-start; padding:.55rem .35rem; border-left:3px solid transparent }
+    .list li:before{ content:"✦"; font-family:Cinzel,serif; color:var(--accent); margin-top:.05rem; }
+    .list li:hover{ background:rgba(255,255,255,.02); border-left-color:var(--accent) }
+
+    /* Footer */
+    footer{padding:3rem 1.25rem 4rem; color:var(--ink-dim)}
+    .foot{max-width:1100px; margin:0 auto; display:grid; gap:.8rem; place-items:center; text-align:center}
+    .foot small{opacity:.9}
+
+    /* Spark particles */
+    .spark{position:absolute; pointer-events:none; width:3px; height:3px; background:var(--ink); filter:drop-shadow(0 0 10px var(--accent)); opacity:.8; border-radius:50%}
+
+    /* --- RESPONSIVE LAYOUT --- */
+    @media (max-width:900px){
+      .hero{padding:7rem 1rem 3rem}
+      .hero-inner{grid-template-columns:1fr}
+      .crest{order:-1; margin-bottom:1rem}
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="nav" id="nav">
+    <div class="brand">
+      <img src="/logo.jpeg" alt="Blason BountyFac" />
+      <h1>BountyFac</h1>
+    </div>
+    <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
+    <div class="links" id="navLinks">
+      <a href="#histoire">Histoire</a>
+      <a href="#features">Forces</a>
+      <a href="#recrutement">Recrutement</a>
+      <a href="#regles">Charte</a>
+      <a class="btn" href="#rejoindre">Rejoindre</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero" id="top">
+    <div class="hero-inner">
+      <div>
+        <p style="font:600 .95rem/1.2 Inter,system-ui; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-dim)">Faction Paladium • EU</p>
+        <h2>Forgez votre légende au sein de <span style="color:var(--accent)">BountyFac</span>.</h2>
+        <p>
+          Une confrérie menée par l'honneur, l'acier et l'or. Nous bâtissons des forteresses, menons des raids précis, 
+          développons une économie robuste et protégeons nos alliés. Sur Paladium, chaque victoire grave une marque sur notre blason.
+        </p>
+        <div class="cta">
+          <a class="btn" href="https://discord.gg/KHFZCyAQVE" target="_blank" rel="noopener">Rejoindre le Discord</a>
+          <a class="btn ghost" href="#recrutement">Postuler</a>
+        </div>
+      </div>
+      <div class="crest">
+        <span class="ring" aria-hidden="true"></span>
+        <!-- Remplacez par votre fichier logo (PNG/WEBP). -->
+        <img src="/logo.jpeg" alt="Blason BountyFac (logo)" />
+      </div>
+    </div>
+  </header>
+
+  <!-- Histoire / Identité -->
+  <section class="section" id="histoire">
+    <div class="wrap cols">
+      <div class="panel">
+        <h3 style="font:800 1.6rem/1 Cinzel,serif; margin:.25rem 0 1rem">Notre serment</h3>
+        <p>
+          Née des cendres de guerres anciennes, BountyFac a juré de ne plus subir l'histoire : nous la forgeons. 
+          Nos maîtres-artisans, nos éclaireurs et nos chevaliers opèrent comme un seul corps. 
+          La bannière aux teintes d'acier et d'ivoire est notre signe : là où elle flotte, l'ordre s'établit.
+        </p>
+        <div class="ornament"><span class="dot"></span></div>
+        <ul class="list">
+          <li>Discipline en raid, entraide au quotidien, respect en toute circonstance.</li>
+          <li>Infrastructure pensée pour Paladium : farms optimisées, coffres sécurisés, logistique huilée.</li>
+          <li>Stratégies PVP testées — pas d'impro, seulement des plans qui gagnent.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3 style="font:800 1.6rem/1 Cinzel,serif; margin:.25rem 0 1rem">Serveur & Infos</h3>
+        <ul class="list">
+          <li>Serveur : <strong>Paladium</strong> (Saison en cours)</li>
+          <li>Fuseau : Europe (FR)</li>
+          <li>Langue : Français</li>
+          <li>Format : Faction semi‑hardcore, orientation PVP/Économie</li>
+          <li>Communication : Discord (strats, annonces, rôles d'alerte)</li>
+        </ul>
+        <div class="cta" style="margin-top:1rem">
+          <button class="btn" id="copy-ip" data-ip="play.paladium.com">Copier IP Paladium</button>
+          <a class="btn ghost" href="#regles">Lire la charte</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Forces -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <h3 style="font:800 2rem/1 Cinzel,serif; margin:0 0 1rem">Nos forces</h3>
+      <div class="grid">
+        <article class="feat">
+          <h3>Raids & PVP</h3>
+          <p>Escouades spécialisées, rôles clairs, timing parfait. On frappe vite, on frappe juste.</p>
+        </article>
+        <article class="feat">
+          <h3>Infrastructure</h3>
+          <p>Farms optimisées, stockage robuste, systèmes anti‑intrusion — efficacité avant tout.</p>
+        </article>
+        <article class="feat">
+          <h3>Économie</h3>
+          <p>Commerce structuré, objectifs communs, répartition équitable des ressources et butins.</p>
+        </article>
+        <article class="feat">
+          <h3>Onboarding</h3>
+          <p>Process clair pour les nouveaux, rôles Discord, docs rapides, mentorat selon le niveau.</p>
+        </article>
+        <article class="feat">
+          <h3>Alliances</h3>
+          <p>Diplomatie contrôlée : pactes utiles, pas d’attaches encombrantes. La bannière prime.</p>
+        </article>
+        <article class="feat">
+          <h3>Logs & Planif</h3>
+          <p>Calendrier raids/def, comptes‑rendus, indicateurs — on améliore à chaque sortie.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recrutement -->
+  <section class="section" id="recrutement">
+    <div class="wrap cols">
+      <div class="panel">
+        <h3 style="font:800 1.6rem/1 Cinzel,serif; margin:.25rem 0 1rem">Recrutement</h3>
+        <p>Nous recherchons des profils sérieux, posés et motivés :</p>
+        <ul class="list">
+          <li>Guerriers PVP (escouades raid/def)</li>
+          <li>Fermiers & logisticiens (farms auto, circuits)</li>
+          <li>Constructeurs (bases, défenses, esthétique médiévale)</li>
+          <li>Éclaireurs (repérage, carto, renseignements)</li>
+        </ul>
+        <p style="margin-top:.6rem">Un micro correct, une présence régulière et le respect de la charte sont obligatoires.</p>
+        <div class="cta" style="margin-top:1rem">
+          <a class="btn" href="https://discord.gg/KHFZCyAQVE" target="_blank" rel="noopener">Postuler via Discord</a>
+          <a class="btn ghost" href="#rejoindre">Nous rejoindre</a>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 style="font:800 1.6rem/1 Cinzel,serif; margin:.25rem 0 1rem">Pourquoi BountyFac ?</h3>
+        <ul class="list">
+          <li>Style médiéval assumé, identité forte (blason & rituels)</li>
+          <li>Organisation carrée avec place pour l'humour</li>
+          <li>Encadrement par des joueurs expérimentés Paladium</li>
+          <li>Ambition : top faction « clean », pas de drama</li>
+        </ul>
+        <div class="ornament"><span class="dot"></span></div>
+        <p style="color:var(--ink-dim)">« Forge l'acier, garde la tête froide, protège la bannière. »</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Règles / Charte -->
+  <section class="section" id="regles">
+    <div class="wrap panel">
+      <h3 style="font:800 1.6rem/1 Cinzel,serif; margin:.25rem 0 1rem">Charte de la faction</h3>
+      <div class="cols">
+        <ul class="list">
+          <li>Respect total en vocal et en tchat. Pas d'insultes, pas de drama.</li>
+          <li>Confidentialité : plans, coordonnées, coffres privés restent internes.</li>
+          <li>Raids : on suit le lead. Aucune initiative perso qui met la faction en danger.</li>
+          <li>Butins : dépôt/partage selon les règles établies par la logistique.</li>
+        </ul>
+        <ul class="list">
+          <li>Construction : cohérence médiévale & priorités défensives.</li>
+          <li>Absence : prévenez. Inactivité longue sans news = exclusion possible.</li>
+          <li>Image : nous représentons BountyFac. Zéro triche, zéro toxique.</li>
+          <li>Sanctions : graduelles, avec droit d'explication — fair‑play avant tout.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Call to action final -->
+  <section class="section" id="rejoindre">
+    <div class="wrap panel" style="text-align:center">
+      <h3 style="font:800 2rem/1 Cinzel,serif; margin:.25rem 0 .5rem">Prêt à porter la bannière ?</h3>
+      <p style="max-width:65ch; margin:0 auto; color:var(--ink-dim)">Rejoins‑nous sur Discord, passe un court entretien vocal et entre dans la forge. 
+        Ta place t'attend, chevalier.</p>
+      <div class="cta" style="justify-content:center; margin-top:1.2rem">
+        <a class="btn" href="https://discord.gg/KHFZCyAQVE" target="_blank" rel="noopener">Rejoindre le Discord</a>
+        <a class="btn ghost" href="#top">Remonter</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot">
+      <img src="/logo.jpeg" alt="Blason BountyFac" width="64" height="64" style="opacity:.9"/>
+      <small>© <span id="year"></span> BountyFac • Faction Paladium. Site non affilié à Paladium/Mojang.</small>
+    </div>
+  </footer>
+
+  <script>
+    // Année automatique
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Mobile menu
+    const nav = document.getElementById('nav');
+    const toggle = document.getElementById('menuToggle');
+    const links = document.getElementById('navLinks');
+    if(toggle){
+      toggle.addEventListener('click', ()=>{
+        const open = nav.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', String(open));
+      });
+      links.querySelectorAll('a').forEach(a=>a.addEventListener('click', ()=>nav.classList.remove('open')));
+    }
+
+    // Copier IP Paladium
+    const copyBtn = document.getElementById('copy-ip');
+    if(copyBtn){
+      copyBtn.addEventListener('click',()=>{
+        const ip = copyBtn.getAttribute('data-ip');
+        navigator.clipboard.writeText(ip).then(()=>{
+          copyBtn.textContent = 'IP copiée ✔';
+          setTimeout(()=> copyBtn.textContent = 'Copier IP Paladium', 1500)
+        });
+      })
+    }
+
+    // Étincelles décoratives
+    const hero = document.querySelector('.hero');
+    const sparks = Array.from({length: 24}, ()=>{
+      const s = document.createElement('span');
+      s.className = 'spark'; hero.appendChild(s); return s;
+    });
+    hero.addEventListener('mousemove', e => {
+      const r = hero.getBoundingClientRect();
+      sparks.forEach((s,i)=>{
+        const a = (i / sparks.length) * Math.PI * 2;
+        const rad = 40 + (i%6)*6;
+        s.style.left = (e.clientX - r.left + Math.cos(a)*rad) + 'px';
+        s.style.top  = (e.clientY - r.top  + Math.sin(a)*rad) + 'px';
+      });
+    });
+  </script>
+</body>
+</html>
